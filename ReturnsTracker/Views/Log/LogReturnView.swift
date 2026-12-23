@@ -181,6 +181,7 @@ struct LogReturnView: View {
     @State private var toastMessage: String?
     @State private var toastDismissTask: Task<Void, Never>?
     @State private var entryToEdit: ReturnEntry?
+    @State private var entryPendingDeletion: ReturnEntry?
     @State private var errorMessage: String?
 
     @FocusState private var focusedField: FormField?
@@ -189,6 +190,18 @@ struct LogReturnView: View {
         GridItem(.flexible(), spacing: 10),
         GridItem(.flexible(), spacing: 10),
     ]
+
+    private var resolvedQuantity: Int? {
+        let digitsOnly = quantityText.filter(\.isNumber)
+        guard let parsed = Int(digitsOnly), parsed >= 1 else {
+            return nil
+        }
+        return min(parsed, LogFormDraft.maxQuantity)
+    }
+
+    private var canSubmitForm: Bool {
+        draft.canSubmit && resolvedQuantity != nil
+    }
 
     private var suggestionCandidates: [ItemSuggestionCandidate] {
         allItems.map { item in
@@ -290,6 +303,29 @@ struct LogReturnView: View {
             .sheet(item: $entryToEdit) { entry in
                 EditReturnEntrySheet(entry: entry)
             }
+            .confirmationDialog(
+                "Delete Return Entry?",
+                isPresented: Binding(
+                    get: { entryPendingDeletion != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            entryPendingDeletion = nil
+                        }
+                    }
+                ),
+                titleVisibility: .visible,
+                presenting: entryPendingDeletion
+            ) { entry in
+                Button("Delete Entry", role: .destructive) {
+                    deleteEntry(entry)
+                    entryPendingDeletion = nil
+                }
+                Button("Cancel", role: .cancel) {
+                    entryPendingDeletion = nil
+                }
+            } message: { entry in
+                Text("Remove \(entry.quantity)× \(entry.item?.primaryLabel ?? "this item")? This cannot be undone.")
+            }
             .alert(
                 "Unable to Complete Action",
                 isPresented: Binding(
@@ -324,7 +360,7 @@ struct LogReturnView: View {
                 }
             }
             .onChange(of: focusedField) { _, newFocus in
-                if newFocus != .quantity && quantityText.isEmpty {
+                if newFocus != .quantity && resolvedQuantity == nil {
                     quantityText = String(max(1, draft.quantity))
                 }
             }
@@ -642,7 +678,7 @@ struct LogReturnView: View {
     }
 
     private var optionalDetailsCard: some View {
-        DisclosureGroup("Date & Notes (optional)", isExpanded: $isOptionalSectionExpanded) {
+        DisclosureGroup(isExpanded: $isOptionalSectionExpanded) {
             VStack(alignment: .leading, spacing: 12) {
                 DatePicker(
                     "Return Date",
@@ -655,6 +691,7 @@ struct LogReturnView: View {
                     ),
                     displayedComponents: [.date, .hourAndMinute]
                 )
+                .font(.subheadline)
                 .padding(.top, 8)
 
                 Divider()
@@ -669,6 +706,7 @@ struct LogReturnView: View {
                         text: $draft.notes,
                         axis: .vertical
                     )
+                    .font(.body)
                     .lineLimit(2...5)
                     .focused($focusedField, equals: .notes)
                     .padding(.horizontal, 10)
@@ -679,9 +717,11 @@ struct LogReturnView: View {
                     )
                 }
             }
+        } label: {
+            Text("Date & Notes (optional)")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
         }
-        .font(.subheadline.weight(.semibold))
-        .tint(.primary)
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -698,7 +738,7 @@ struct LogReturnView: View {
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
-        .disabled(!draft.canSubmit)
+        .disabled(!canSubmitForm)
     }
 
     private var todayReturnsCard: some View {
@@ -774,7 +814,7 @@ struct LogReturnView: View {
             .buttonStyle(.plain)
 
             Button(role: .destructive) {
-                deleteEntry(entry)
+                entryPendingDeletion = entry
             } label: {
                 Image(systemName: "trash")
                     .font(.subheadline)
@@ -793,7 +833,7 @@ struct LogReturnView: View {
             }
 
             Button(role: .destructive) {
-                deleteEntry(entry)
+                entryPendingDeletion = entry
             } label: {
                 Label("Delete", systemImage: "trash")
             }
@@ -818,7 +858,8 @@ struct LogReturnView: View {
     }
 
     private func submitReturn() {
-        let finalQuantity = max(1, draft.quantity)
+        guard let finalQuantity = resolvedQuantity else { return }
+        draft.setQuantity(finalQuantity)
         let selectedItem = draft.selectedItemID.flatMap { selectedID in
             allItems.first { $0.id == selectedID }
         }

@@ -2,6 +2,13 @@ import SwiftData
 import SwiftUI
 
 struct EditReturnEntrySheet: View {
+    private enum Field: Hashable {
+        case partNumber
+        case itemName
+        case quantity
+        case notes
+    }
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
@@ -19,7 +26,7 @@ struct EditReturnEntrySheet: View {
     @State private var isShowingDeleteConfirmation = false
     @State private var errorMessage: String?
 
-    @FocusState private var isQuantityFocused: Bool
+    @FocusState private var focusedField: Field?
 
     private static let maxQuantity = 9_999
 
@@ -58,7 +65,9 @@ struct EditReturnEntrySheet: View {
                     TextField("Part Number", text: $partNumber)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
+                        .focused($focusedField, equals: .partNumber)
                     TextField("Item Name", text: $itemName)
+                        .focused($focusedField, equals: .itemName)
                 } header: {
                     Text("Item")
                 } footer: {
@@ -74,7 +83,7 @@ struct EditReturnEntrySheet: View {
                             .multilineTextAlignment(.trailing)
                             .font(.body.monospacedDigit())
                             .frame(width: 68)
-                            .focused($isQuantityFocused)
+                            .focused($focusedField, equals: .quantity)
                             .accessibilityLabel("Quantity value")
                         Stepper("Quantity", value: $quantity, in: 1...Self.maxQuantity)
                             .labelsHidden()
@@ -114,6 +123,7 @@ struct EditReturnEntrySheet: View {
                         axis: .vertical
                     )
                     .lineLimit(3...6)
+                    .focused($focusedField, equals: .notes)
                 }
 
                 Section {
@@ -147,7 +157,7 @@ struct EditReturnEntrySheet: View {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") {
-                        isQuantityFocused = false
+                        focusedField = nil
                     }
                 }
             }
@@ -179,8 +189,8 @@ struct EditReturnEntrySheet: View {
                     }
                 }
             }
-            .onChange(of: isQuantityFocused) { _, focused in
-                if !focused && resolvedQuantity == nil {
+            .onChange(of: focusedField) { _, newFocus in
+                if newFocus != .quantity && resolvedQuantity == nil {
                     quantityText = String(max(1, quantity))
                 }
             }
@@ -215,7 +225,7 @@ struct EditReturnEntrySheet: View {
     }
 
     private func saveChanges() {
-        let finalQuantity = max(1, resolvedQuantity ?? quantity)
+        guard let finalQuantity = resolvedQuantity else { return }
         do {
             try ReturnRepository.updateEntry(
                 entry,
