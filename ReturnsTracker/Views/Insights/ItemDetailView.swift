@@ -3,17 +3,33 @@ import SwiftData
 import SwiftUI
 
 struct ItemDetailView: View {
+    private struct EditItemSheetPayload: Identifiable {
+        let id: UUID
+        let initialPartNumber: String
+        let initialItemName: String
+    }
+
+    private struct DeleteEntryConfirmation: Identifiable {
+        let id: UUID
+        let quantity: Int
+        let categoryDisplayName: String
+        let isLastEntry: Bool
+    }
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Query private var allItems: [ReturnItem]
     @Query(sort: \ReturnEntry.returnedAt, order: .reverse) private var allEntries: [ReturnEntry]
 
-    let item: ReturnItem
+    private let itemID: UUID
     let selectedTimeframe: InsightsTimeframe
 
-    @State private var isShowingEditItem = false
-    @State private var shouldDismissAfterSheet = false
+    @State private var editItemPayload: EditItemSheetPayload?
     @State private var entryToEdit: ReturnEntry?
-    @State private var entryPendingDeletion: ReturnEntry?
+    @State private var entryPendingDeletion: DeleteEntryConfirmation?
+    @State private var shouldDismissAfterSheet = false
+    @State private var isDismissing = false
+    @State private var lastKnownTitle: String
     @State private var errorMessage: String?
 
     private let breakdownColumns = [
@@ -21,11 +37,24 @@ struct ItemDetailView: View {
         GridItem(.flexible(), spacing: 10),
     ]
 
+    init(item: ReturnItem, selectedTimeframe: InsightsTimeframe) {
+        self.itemID = item.id
+        self.selectedTimeframe = selectedTimeframe
+        _lastKnownTitle = State(initialValue: item.primaryLabel)
+    }
+
+    private var liveItem: ReturnItem? {
+        allItems.first { $0.id == itemID && !$0.isDeleted && $0.modelContext != nil }
+    }
+
     private var itemEntries: [ReturnEntry] {
-        guard !item.isDeleted else { return [] }
-        let targetID = item.id
+        guard !isDismissing, liveItem != nil else { return [] }
         return allEntries.filter { entry in
-            !entry.isDeleted && entry.item?.isDeleted != true && entry.item?.id == targetID
+            !entry.isDeleted
+                && entry.modelContext != nil
+                && entry.item?.isDeleted != true
+                && entry.item?.modelContext != nil
+                && entry.item?.id == itemID
         }
     }
 
@@ -34,9 +63,9 @@ struct ItemDetailView: View {
     }
 
     private var itemStats: (inTimeframe: ItemFrequencyRow?, allTime: ItemFrequencyRow?) {
-        guard !item.isDeleted else { return (nil, nil) }
+        guard !isDismissing, liveItem != nil else { return (nil, nil) }
         return InsightsAggregator.buildItemStats(
-            for: item.id,
+            for: itemID,
             from: itemSnapshots,
             timeframe: selectedTimeframe
         )
@@ -44,49 +73,65 @@ struct ItemDetailView: View {
 
     var body: some View {
         Group {
-            if item.isDeleted {
-                EmptyView()
+            if !isDismissing, let currentItem = liveItem {
+                detailList(for: currentItem)
             } else {
-                detailList
+                EmptyView()
             }
         }
-        .navigationTitle(item.isDeleted ? "Item Details" : item.primaryLabel)
+        .navigationTitle(liveItem?.primaryLabel ?? lastKnownTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit Item") {
-                    isShowingEditItem = true
+                    if let currentItem = liveItem {
+                        editItemPayload = EditItemSheetPayload(
+                            id: currentItem.id,
+                            initialPartNumber: currentItem.partNumber,
+                            initialItemName: currentItem.itemName
+                        )
+                    }
                 }
-                .disabled(item.isDeleted)
+                .disabled(liveItem == nil || isDismissing)
             }
         }
-        .onChange(of: item.isDeleted) { _, isDeleted in
-            if isDeleted && !isShowingEditItem && entryToEdit == nil {
-                dismiss()
+        .onAppear {
+            if liveItem == nil {
+                triggerDismiss()
+            }
+        }
+        .onChange(of: liveItem?.primaryLabel) { _, newTitle in
+            if let newTitle {
+                lastKnownTitle = newTitle
+            }
+        }
+        .onChange(of: liveItem == nil) { _, isMissing in
+            if isMissing && editItemPayload == nil && entryToEdit == nil {
+                triggerDismiss()
             }
         }
         .sheet(
-            isPresented: $isShowingEditItem,
+            item: $editItemPayload,
             onDismiss: {
-                if shouldDismissAfterSheet || item.isDeleted {
-                    dismiss()
-                }
+                dismissIfItemGoneOrEmpty()
             }
-        ) {
-            if !item.isDeleted {
-                EditItemSheet(item: item) {
-                    shouldDismissAfterSheet = true
-                }
+        ) { payload in
+            EditItemSheet(
+                itemID: payload.id,
+                initialPartNumber: payload.initialPartNumber,
+                initialItemName: payload.initialItemName
+            ) {
+                shouldDismissAfterSheet = true
             }
         }
         .sheet(
             item: $entryToEdit,
             onDismiss: {
-                dismissIfItemDeletedOrEmpty()
+                dismissIfItemGoneOrEmpty()
             }
         ) { entry in
             EditReturnEntrySheet(entry: entry) {
-                if item.isDeleted || itemEntries.isEmpty {
+                if liveItem == nil || itemEntries.isEmpty {
                     shouldDismissAfterSheet = true
                 }
             }
@@ -103,19 +148,19 @@ struct ItemDetailView: View {
             ),
             titleVisibility: .visible,
             presenting: entryPendingDeletion
-        ) { entry in
+        ) { pending in
             Button("Delete Entry", role: .destructive) {
-                deleteEntry(entry)
                 entryPendingDeletion = nil
+                deleteEntry(withID: pending.id)
             }
             Button("Cancel", role: .cancel) {
                 entryPendingDeletion = nil
             }
-        } message: { entry in
-            if itemEntries.count <= 1 {
-                Text("This is the last return entry for this item. Deleting \(entry.quantity)× will also remove this item.")
+        } message: { pending in
+            if pending.isLastEntry {
+                Text("This is the last return entry for this item. Deleting \(pending.quantity)× will also remove this item.")
             } else {
-                Text("Remove this \(entry.quantity)× \(entry.category.displayName) return entry? This cannot be undone.")
+                Text("Remove this \(pending.quantity)× \(pending.categoryDisplayName) return entry? This cannot be undone.")
             }
         }
         .alert(
@@ -137,12 +182,13 @@ struct ItemDetailView: View {
 
     // MARK: - Detail Content
 
-    private var detailList: some View {
+    private func detailList(for currentItem: ReturnItem) -> some View {
         let stats = itemStats
+        let entries = itemEntries
 
         return List {
             Section {
-                itemHeaderCard
+                itemHeaderCard(for: currentItem, mostRecentDate: entries.first?.returnedAt)
             }
 
             if selectedTimeframe != .allTime {
@@ -156,17 +202,22 @@ struct ItemDetailView: View {
             }
 
             Section {
-                if itemEntries.isEmpty {
+                if entries.isEmpty {
                     Text("No return entries recorded for this item.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.vertical, 4)
                 } else {
-                    ForEach(itemEntries) { entry in
+                    ForEach(entries) { entry in
                         entryRow(entry)
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) {
-                                    entryPendingDeletion = entry
+                                    entryPendingDeletion = DeleteEntryConfirmation(
+                                        id: entry.id,
+                                        quantity: entry.quantity,
+                                        categoryDisplayName: entry.category.displayName,
+                                        isLastEntry: entries.count <= 1
+                                    )
                                 } label: {
                                     Label("Delete", systemImage: "trash")
                                 }
@@ -174,7 +225,7 @@ struct ItemDetailView: View {
                     }
                 }
             } header: {
-                Text("Return Entries (\(itemEntries.count))")
+                Text("Return Entries (\(entries.count))")
             }
         }
         .listStyle(.insetGrouped)
@@ -182,13 +233,13 @@ struct ItemDetailView: View {
         .background(Color(uiColor: .systemGroupedBackground))
     }
 
-    private var itemHeaderCard: some View {
-        let cleanedPartNumber = ItemKeyNormalizer.cleanWhitespace(item.partNumber)
-        let cleanedItemName = ItemKeyNormalizer.cleanWhitespace(item.itemName)
+    private func itemHeaderCard(for currentItem: ReturnItem, mostRecentDate: Date?) -> some View {
+        let cleanedPartNumber = ItemKeyNormalizer.cleanWhitespace(currentItem.partNumber)
+        let cleanedItemName = ItemKeyNormalizer.cleanWhitespace(currentItem.itemName)
 
         return VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(item.primaryLabel)
+                Text(currentItem.primaryLabel)
                     .font(
                         cleanedItemName.isEmpty && !cleanedPartNumber.isEmpty
                             ? Font.title3.weight(.bold).monospaced()
@@ -230,12 +281,12 @@ struct ItemDetailView: View {
                 }
             }
 
-            if let mostRecent = itemEntries.first?.returnedAt {
+            if let mostRecentDate {
                 HStack(spacing: 6) {
                     Image(systemName: "clock")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("Last returned \(mostRecent.formatted(date: .abbreviated, time: .shortened))")
+                    Text("Last returned \(mostRecentDate.formatted(date: .abbreviated, time: .shortened))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -406,27 +457,36 @@ struct ItemDetailView: View {
         }
     }
 
-    private func deleteEntry(_ entry: ReturnEntry) {
-        guard !entry.isDeleted else {
-            dismissIfItemDeletedOrEmpty()
+    private func deleteEntry(withID entryID: UUID) {
+        guard let entry = itemEntries.first(where: { $0.id == entryID }),
+              !entry.isDeleted,
+              entry.modelContext != nil
+        else {
+            dismissIfItemGoneOrEmpty()
             return
         }
 
         let wasLastEntry = itemEntries.count <= 1
         do {
             try ReturnRepository.deleteEntry(entry, in: modelContext)
-            if wasLastEntry || item.isDeleted || itemEntries.isEmpty {
-                dismiss()
+            if wasLastEntry || liveItem == nil || itemEntries.isEmpty {
+                triggerDismiss()
             }
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    private func dismissIfItemDeletedOrEmpty() {
-        if shouldDismissAfterSheet || item.isDeleted || itemEntries.isEmpty {
-            dismiss()
+    private func dismissIfItemGoneOrEmpty() {
+        if shouldDismissAfterSheet || liveItem == nil || itemEntries.isEmpty {
+            triggerDismiss()
         }
+    }
+
+    private func triggerDismiss() {
+        guard !isDismissing else { return }
+        isDismissing = true
+        dismiss()
     }
 }
 
@@ -441,26 +501,33 @@ private struct EditItemSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    let item: ReturnItem
+    let itemID: UUID
     let onMerged: () -> Void
 
     @State private var partNumber: String
     @State private var itemName: String
     @State private var isShowingMergeConfirmation = false
     @State private var pendingMergeTargetLabel = ""
+    @State private var isSubmitting = false
     @State private var errorMessage: String?
 
     @FocusState private var focusedField: Field?
 
-    init(item: ReturnItem, onMerged: @escaping () -> Void) {
-        self.item = item
+    init(
+        itemID: UUID,
+        initialPartNumber: String,
+        initialItemName: String,
+        onMerged: @escaping () -> Void
+    ) {
+        self.itemID = itemID
         self.onMerged = onMerged
-        _partNumber = State(initialValue: item.partNumber)
-        _itemName = State(initialValue: item.itemName)
+        _partNumber = State(initialValue: initialPartNumber)
+        _itemName = State(initialValue: initialItemName)
     }
 
     private var canSave: Bool {
-        ItemKeyNormalizer.makeKey(partNumber: partNumber, itemName: itemName) != nil
+        !isSubmitting
+            && ItemKeyNormalizer.makeKey(partNumber: partNumber, itemName: itemName) != nil
     }
 
     var body: some View {
@@ -533,10 +600,28 @@ private struct EditItemSheet: View {
         }
     }
 
+    private func resolveLiveItem() throws -> ReturnItem {
+        let targetID = itemID
+        let descriptor = FetchDescriptor<ReturnItem>(
+            predicate: #Predicate<ReturnItem> { candidate in
+                candidate.id == targetID
+            }
+        )
+        guard let live = try modelContext.fetch(descriptor).first,
+              !live.isDeleted,
+              live.modelContext != nil
+        else {
+            throw ReturnRepositoryError.itemNotFound
+        }
+        return live
+    }
+
     private func attemptSave() {
+        guard !isSubmitting else { return }
         do {
+            let liveItem = try resolveLiveItem()
             let collision = try ReturnRepository.checkItemUpdateCollision(
-                for: item,
+                for: liveItem,
                 newPartNumber: partNumber,
                 newItemName: itemName,
                 in: modelContext
@@ -544,8 +629,9 @@ private struct EditItemSheet: View {
 
             switch collision {
             case .none:
+                isSubmitting = true
                 try ReturnRepository.updateOrMergeItem(
-                    item,
+                    liveItem,
                     newPartNumber: partNumber,
                     newItemName: itemName,
                     in: modelContext
@@ -557,14 +643,18 @@ private struct EditItemSheet: View {
                 isShowingMergeConfirmation = true
             }
         } catch {
+            isSubmitting = false
             errorMessage = error.localizedDescription
         }
     }
 
     private func confirmMerge() {
+        guard !isSubmitting else { return }
+        isSubmitting = true
         do {
+            let liveItem = try resolveLiveItem()
             try ReturnRepository.updateOrMergeItem(
-                item,
+                liveItem,
                 newPartNumber: partNumber,
                 newItemName: itemName,
                 in: modelContext
@@ -572,6 +662,7 @@ private struct EditItemSheet: View {
             onMerged()
             dismiss()
         } catch {
+            isSubmitting = false
             errorMessage = error.localizedDescription
         }
     }
