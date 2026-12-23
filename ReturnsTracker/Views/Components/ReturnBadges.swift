@@ -71,12 +71,12 @@ struct FilterChip: View {
             .padding(.vertical, 7)
             .background(
                 Capsule()
-                    .fill(isSelected ? tint : Color(.secondarySystemGroupedBackground))
+                    .fill(isSelected ? tint : Color(uiColor: .secondarySystemGroupedBackground))
             )
             .overlay(
                 Capsule()
                     .strokeBorder(
-                        isSelected ? Color.clear : Color(.separator).opacity(0.45),
+                        isSelected ? Color.clear : Color(uiColor: .separator).opacity(0.45),
                         lineWidth: 1
                     )
             )
@@ -106,7 +106,7 @@ struct ConfirmationToast: View {
         .background(.regularMaterial, in: Capsule())
         .overlay(
             Capsule()
-                .strokeBorder(Color(.separator).opacity(0.35), lineWidth: 0.75)
+                .strokeBorder(Color(uiColor: .separator).opacity(0.35), lineWidth: 0.75)
         )
         .shadow(color: Color.black.opacity(0.12), radius: 10, x: 0, y: 4)
         .accessibilityElement(children: .combine)
@@ -138,5 +138,5 @@ struct ConfirmationToast: View {
         ConfirmationToast(message: "Logged 2× BP-4421 • Warranty")
     }
     .padding()
-    .background(Color(.systemGroupedBackground))
+    .background(Color(uiColor: .systemGroupedBackground))
 }

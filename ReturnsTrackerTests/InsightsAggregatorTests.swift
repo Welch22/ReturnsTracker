@@ -572,5 +572,13 @@ final class InsightsAggregatorTests: XCTestCase {
 
         let orphanEntry = ReturnEntry(quantity: 1, category: .core)
         XCTAssertNil(EntrySnapshot(entry: orphanEntry))
+
+        let detachedItem = ReturnItem(
+            partNumber: "DET-1",
+            itemName: "Detached Part",
+            normalizedKey: "PN:DET-1"
+        )
+        let detachedEntry = ReturnEntry(item: detachedItem, quantity: 2, category: .warranty)
+        XCTAssertNil(EntrySnapshot(entry: detachedEntry))
     }
 }

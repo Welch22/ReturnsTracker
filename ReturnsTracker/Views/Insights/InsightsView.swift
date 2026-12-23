@@ -18,7 +18,17 @@ struct InsightsView: View {
 
     private var snapshots: [EntrySnapshot] {
         entries
-            .filter { !$0.isDeleted && ($0.item?.isDeleted != true) }
+            .filter { entry in
+                guard !entry.isDeleted,
+                      entry.modelContext != nil,
+                      let item = entry.item,
+                      !item.isDeleted,
+                      item.modelContext != nil
+                else {
+                    return false
+                }
+                return true
+            }
             .compactMap(EntrySnapshot.init(entry:))
     }
 
@@ -33,7 +43,7 @@ struct InsightsView: View {
     private var itemsByID: [UUID: ReturnItem] {
         Dictionary(
             items
-                .filter { !$0.isDeleted }
+                .filter { !$0.isDeleted && $0.modelContext != nil }
                 .map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first }
         )
@@ -43,11 +53,8 @@ struct InsightsView: View {
         report.categoryBreakdown.filter { $0.units > 0 }
     }
 
-    private var summaryCSVFile: CSVExportFile {
-        CSVExportFile(
-            filename: CSVExporter.filename(prefix: "returns-summary"),
-            content: CSVExporter.exportSummaryCSV(rows: report.rankedItems)
-        )
+    private var summaryExportFilename: String {
+        CSVExporter.filename(prefix: "returns-summary")
     }
 
     var body: some View {
@@ -84,13 +91,17 @@ struct InsightsView: View {
             .navigationTitle("Insights")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    let rows = report.rankedItems
+                    let filename = summaryExportFilename
                     ShareLink(
-                        item: summaryCSVFile,
-                        preview: SharePreview(summaryCSVFile.filename)
+                        item: CSVExportFile(filename: filename) {
+                            CSVExporter.exportSummaryCSV(rows: rows)
+                        },
+                        preview: SharePreview(filename)
                     ) {
                         Label("Export Summary CSV", systemImage: "square.and.arrow.up")
                     }
-                    .disabled(report.rankedItems.isEmpty)
+                    .disabled(rows.isEmpty)
                     .accessibilityLabel("Export insights summary as CSV")
                 }
             }
@@ -150,6 +161,7 @@ struct InsightsView: View {
                 tint: .teal
             )
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func kpiCard(
@@ -175,7 +187,7 @@ struct InsightsView: View {
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -257,7 +269,10 @@ struct InsightsView: View {
 
             VStack(spacing: 0) {
                 ForEach(Array(report.rankedItems.enumerated()), id: \.element.id) { index, row in
-                    if let targetItem = itemsByID[row.itemID] {
+                    if let targetItem = itemsByID[row.itemID],
+                       !targetItem.isDeleted,
+                       targetItem.modelContext != nil
+                    {
                         NavigationLink {
                             ItemDetailView(
                                 item: targetItem,

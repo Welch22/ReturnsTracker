@@ -34,15 +34,27 @@ struct EditReturnEntrySheet: View {
         self.entry = entry
         self.onDeleted = onDeleted
 
-        let initialQuantity = max(1, entry.quantity)
-        _partNumber = State(initialValue: entry.item?.partNumber ?? "")
-        _itemName = State(initialValue: entry.item?.itemName ?? "")
+        let isLiveEntry = !entry.isDeleted && entry.modelContext != nil
+        let liveItem: ReturnItem? = {
+            guard isLiveEntry,
+                  let item = entry.item,
+                  !item.isDeleted,
+                  item.modelContext != nil
+            else {
+                return nil
+            }
+            return item
+        }()
+
+        let initialQuantity = isLiveEntry ? max(1, entry.quantity) : 1
+        _partNumber = State(initialValue: liveItem?.partNumber ?? "")
+        _itemName = State(initialValue: liveItem?.itemName ?? "")
         _quantity = State(initialValue: initialQuantity)
         _quantityText = State(initialValue: String(initialQuantity))
-        _category = State(initialValue: entry.category)
-        _condition = State(initialValue: entry.condition)
-        _returnedAt = State(initialValue: entry.returnedAt)
-        _notes = State(initialValue: entry.notes)
+        _category = State(initialValue: isLiveEntry ? entry.category : .distributionCenter)
+        _condition = State(initialValue: isLiveEntry ? entry.condition : .new)
+        _returnedAt = State(initialValue: isLiveEntry ? entry.returnedAt : Date())
+        _notes = State(initialValue: isLiveEntry ? entry.notes : "")
     }
 
     private var resolvedQuantity: Int? {
@@ -82,7 +94,7 @@ struct EditReturnEntrySheet: View {
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .font(.body.monospacedDigit())
-                            .frame(width: 68)
+                            .frame(minWidth: 68)
                             .focused($focusedField, equals: .quantity)
                             .accessibilityLabel("Quantity value")
                         Stepper("Quantity", value: $quantity, in: 1...Self.maxQuantity)
@@ -207,7 +219,7 @@ struct EditReturnEntrySheet: View {
                 Text("This return entry will be permanently removed.")
             }
             .alert(
-                "Unable to Save Changes",
+                "Unable to Complete Action",
                 isPresented: Binding(
                     get: { errorMessage != nil },
                     set: { isPresented in
@@ -225,6 +237,10 @@ struct EditReturnEntrySheet: View {
     }
 
     private func saveChanges() {
+        guard !entry.isDeleted, entry.modelContext != nil else {
+            dismiss()
+            return
+        }
         guard let finalQuantity = resolvedQuantity else { return }
         do {
             try ReturnRepository.updateEntry(
@@ -245,6 +261,10 @@ struct EditReturnEntrySheet: View {
     }
 
     private func deleteEntry() {
+        guard !entry.isDeleted, entry.modelContext != nil else {
+            dismiss()
+            return
+        }
         do {
             try ReturnRepository.deleteEntry(entry, in: modelContext)
             dismiss()

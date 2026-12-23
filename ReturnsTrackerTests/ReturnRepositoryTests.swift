@@ -536,4 +536,170 @@ final class ReturnRepositoryTests: XCTestCase {
         XCTAssertNil(detachedOtherItem.modelContext)
         XCTAssertNil(detachedSameKeyItem.modelContext)
     }
+
+    func testUpdateEntryInPlaceFixesItemNameTypoAndCasing() throws {
+        let container = try makeInMemoryContainer()
+        let context = container.mainContext
+        let baseDate = Date(timeIntervalSince1970: 1_700_000_000)
+
+        // 1. Part-numbered item: fix typo in itemName in place.
+        let partEntry = try ReturnRepository.logReturn(
+            in: context,
+            partNumber: "BP-4421",
+            itemName: "Brak Pads",
+            selectedItem: nil,
+            quantity: 1,
+            category: .distributionCenter,
+            condition: .new,
+            returnedAt: baseDate,
+            notes: ""
+        )
+        let partItem = try XCTUnwrap(partEntry.item)
+
+        try ReturnRepository.updateEntry(
+            partEntry,
+            in: context,
+            partNumber: "bp-4421",
+            itemName: "Brake Pads",
+            quantity: 1,
+            category: .distributionCenter,
+            condition: .new,
+            returnedAt: baseDate,
+            notes: ""
+        )
+
+        XCTAssertEqual(partEntry.item?.id, partItem.id)
+        XCTAssertEqual(partItem.partNumber, "BP-4421")
+        XCTAssertEqual(partItem.itemName, "Brake Pads")
+        XCTAssertEqual(partItem.normalizedKey, "PN:BP-4421")
+
+        // 2. Single-entry part-numbered item: clearing itemName clears it in place.
+        try ReturnRepository.updateEntry(
+            partEntry,
+            in: context,
+            partNumber: "BP-4421",
+            itemName: "",
+            quantity: 1,
+            category: .distributionCenter,
+            condition: .new,
+            returnedAt: baseDate,
+            notes: ""
+        )
+        XCTAssertEqual(partItem.itemName, "")
+
+        // Restore name and add a second entry; clearing itemName on multi-entry item preserves shared name.
+        try ReturnRepository.updateEntry(
+            partEntry,
+            in: context,
+            partNumber: "BP-4421",
+            itemName: "Brake Pads",
+            quantity: 1,
+            category: .distributionCenter,
+            condition: .new,
+            returnedAt: baseDate,
+            notes: ""
+        )
+        _ = try ReturnRepository.logReturn(
+            in: context,
+            partNumber: "BP-4421",
+            itemName: "Brake Pads",
+            selectedItem: nil,
+            quantity: 2,
+            category: .warranty,
+            condition: .usedOrDefective,
+            returnedAt: baseDate.addingTimeInterval(60),
+            notes: ""
+        )
+        try ReturnRepository.updateEntry(
+            partEntry,
+            in: context,
+            partNumber: "BP-4421",
+            itemName: "",
+            quantity: 1,
+            category: .distributionCenter,
+            condition: .new,
+            returnedAt: baseDate,
+            notes: ""
+        )
+        XCTAssertEqual(partItem.itemName, "Brake Pads")
+
+        // 3. Name-only item: update capitalization in place.
+        let nameEntry = try ReturnRepository.logReturn(
+            in: context,
+            partNumber: "",
+            itemName: "oil filter",
+            selectedItem: nil,
+            quantity: 1,
+            category: .keptInStore,
+            condition: .new,
+            returnedAt: baseDate,
+            notes: ""
+        )
+        let nameItem = try XCTUnwrap(nameEntry.item)
+
+        try ReturnRepository.updateEntry(
+            nameEntry,
+            in: context,
+            partNumber: "",
+            itemName: "Oil Filter",
+            quantity: 1,
+            category: .keptInStore,
+            condition: .new,
+            returnedAt: baseDate,
+            notes: ""
+        )
+
+        XCTAssertEqual(nameEntry.item?.id, nameItem.id)
+        XCTAssertEqual(nameItem.itemName, "Oil Filter")
+        XCTAssertEqual(nameItem.normalizedKey, "NAME:oil filter")
+        XCTAssertEqual(try fetchItems(in: context).count, 2)
+    }
+
+    func testLogReturnWithNameOnlySelectedItemAndClearedNameDoesNotCorruptExistingItem() throws {
+        let container = try makeInMemoryContainer()
+        let context = container.mainContext
+        let baseDate = Date(timeIntervalSince1970: 1_700_000_000)
+
+        let firstEntry = try ReturnRepository.logReturn(
+            in: context,
+            partNumber: "",
+            itemName: "Oil Filter",
+            selectedItem: nil,
+            quantity: 1,
+            category: .keptInStore,
+            condition: .new,
+            returnedAt: baseDate,
+            notes: ""
+        )
+        let nameOnlyItem = try XCTUnwrap(firstEntry.item)
+
+        // Passing a different part number with an empty itemName must NOT mutate the name-only catalog item.
+        let secondEntry = try ReturnRepository.logReturn(
+            in: context,
+            partNumber: "BP-9999",
+            itemName: "",
+            selectedItem: nameOnlyItem,
+            quantity: 2,
+            category: .distributionCenter,
+            condition: .new,
+            returnedAt: baseDate.addingTimeInterval(60),
+            notes: ""
+        )
+
+        let items = try fetchItems(in: context)
+        let entries = try fetchEntries(in: context)
+
+        XCTAssertEqual(items.count, 2)
+        XCTAssertEqual(entries.count, 2)
+        XCTAssertEqual(nameOnlyItem.partNumber, "")
+        XCTAssertEqual(nameOnlyItem.itemName, "Oil Filter")
+        XCTAssertEqual(nameOnlyItem.normalizedKey, "NAME:oil filter")
+        XCTAssertEqual(nameOnlyItem.entries.count, 1)
+
+        let createdItem = try XCTUnwrap(secondEntry.item)
+        XCTAssertNotEqual(createdItem.id, nameOnlyItem.id)
+        XCTAssertEqual(createdItem.partNumber, "BP-9999")
+        XCTAssertEqual(createdItem.itemName, "")
+        XCTAssertEqual(createdItem.normalizedKey, "PN:BP-9999")
+    }
 }

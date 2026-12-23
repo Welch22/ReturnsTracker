@@ -21,7 +21,17 @@ struct HistoryView: View {
     @State private var errorMessage: String?
 
     private var activeEntries: [ReturnEntry] {
-        entries.filter { !$0.isDeleted && ($0.item?.isDeleted != true) }
+        entries.filter { entry in
+            guard !entry.isDeleted,
+                  entry.modelContext != nil,
+                  let item = entry.item,
+                  !item.isDeleted,
+                  item.modelContext != nil
+            else {
+                return false
+            }
+            return true
+        }
     }
 
     private var trimmedSearchQuery: String {
@@ -45,8 +55,9 @@ struct HistoryView: View {
             }
 
             if !query.isEmpty {
-                let partNumber = entry.item?.partNumber ?? ""
-                let itemName = entry.item?.itemName ?? ""
+                let liveItem = entry.item.flatMap { (!$0.isDeleted && $0.modelContext != nil) ? $0 : nil }
+                let partNumber = liveItem?.partNumber ?? ""
+                let itemName = liveItem?.itemName ?? ""
                 let matchesQuery =
                     partNumber.localizedCaseInsensitiveContains(query)
                     || itemName.localizedCaseInsensitiveContains(query)
@@ -81,11 +92,8 @@ struct HistoryView: View {
         filteredEntries.compactMap(EntrySnapshot.init(entry:))
     }
 
-    private var historyCSVFile: CSVExportFile {
-        CSVExportFile(
-            filename: CSVExporter.filename(prefix: "returns-log"),
-            content: CSVExporter.exportHistoryCSV(snapshots: filteredSnapshots)
-        )
+    private var historyExportFilename: String {
+        CSVExporter.filename(prefix: "returns-log")
     }
 
     var body: some View {
@@ -103,18 +111,24 @@ struct HistoryView: View {
             .searchable(text: $searchText, prompt: "Search part #, item, or notes")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    let snapshots = filteredSnapshots
+                    let filename = historyExportFilename
                     ShareLink(
-                        item: historyCSVFile,
-                        preview: SharePreview(historyCSVFile.filename)
+                        item: CSVExportFile(filename: filename) {
+                            CSVExporter.exportHistoryCSV(snapshots: snapshots)
+                        },
+                        preview: SharePreview(filename)
                     ) {
                         Label("Export CSV", systemImage: "square.and.arrow.up")
                     }
-                    .disabled(filteredSnapshots.isEmpty)
+                    .disabled(snapshots.isEmpty)
                     .accessibilityLabel("Export filtered returns as CSV")
                 }
             }
             .sheet(item: $entryToEdit) { entry in
-                EditReturnEntrySheet(entry: entry)
+                if !entry.isDeleted, entry.modelContext != nil {
+                    EditReturnEntrySheet(entry: entry)
+                }
             }
             .alert(
                 "Unable to Delete Entry",
@@ -250,8 +264,9 @@ struct HistoryView: View {
     }
 
     private func historyEntryRow(_ entry: ReturnEntry) -> some View {
-        let primaryLabel = entry.item?.primaryLabel ?? "Unnamed Item"
-        let secondaryLabel = entry.item?.secondaryLabel
+        let liveItem = entry.item.flatMap { (!$0.isDeleted && $0.modelContext != nil) ? $0 : nil }
+        let primaryLabel = liveItem?.primaryLabel ?? "Unnamed Item"
+        let secondaryLabel = liveItem?.secondaryLabel
         let trimmedNotes = entry.notes.trimmingCharacters(in: .whitespacesAndNewlines)
 
         return Button {
@@ -353,6 +368,7 @@ struct HistoryView: View {
     }
 
     private func deleteEntry(_ entry: ReturnEntry) {
+        guard !entry.isDeleted, entry.modelContext != nil else { return }
         do {
             try ReturnRepository.deleteEntry(entry, in: modelContext)
         } catch {

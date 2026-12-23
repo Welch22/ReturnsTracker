@@ -159,6 +159,35 @@ final class LogFormDraftTests: XCTestCase {
         XCTAssertNil(draft.selectedItemID)
     }
 
+    func testClearingItemNameAfterNameOnlySuggestionUnbindsSelectedItemID() {
+        let nameOnlyID = UUID()
+        let nameOnlyCandidate = ItemSuggestionCandidate(
+            id: nameOnlyID,
+            partNumber: "",
+            itemName: "Oil Filter",
+            entryCount: 3
+        )
+        var draft = LogFormDraft()
+        draft.applySuggestion(nameOnlyCandidate)
+        XCTAssertEqual(draft.selectedItemID, nameOnlyID)
+
+        // Adding a part number while keeping the same name preserves binding for enrichment.
+        draft.partNumber = "FLT-108"
+        XCTAssertEqual(draft.selectedItemID, nameOnlyID)
+
+        // Clearing itemName must unbind selectedItemID so the existing name-only item is not corrupted.
+        draft.itemName = ""
+        XCTAssertNil(draft.selectedItemID)
+        XCTAssertTrue(draft.canSubmit)
+
+        // Whitespace-only itemName after adding a part number also unbinds selectedItemID.
+        draft.applySuggestion(nameOnlyCandidate)
+        draft.partNumber = "FLT-200"
+        XCTAssertEqual(draft.selectedItemID, nameOnlyID)
+        draft.itemName = "   "
+        XCTAssertNil(draft.selectedItemID)
+    }
+
     func testCanSubmitValidationAndQuantityClamping() {
         var draft = LogFormDraft()
         XCTAssertFalse(draft.canSubmit)

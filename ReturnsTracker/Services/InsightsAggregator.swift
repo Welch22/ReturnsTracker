@@ -34,7 +34,12 @@ struct EntrySnapshot: Identifiable, Equatable, Sendable {
     }
 
     init?(entry: ReturnEntry) {
-        guard let item = entry.item else {
+        guard !entry.isDeleted,
+              entry.modelContext != nil,
+              let item = entry.item,
+              !item.isDeleted,
+              item.modelContext != nil
+        else {
             return nil
         }
 

@@ -216,4 +216,51 @@ final class CSVExporterTests: XCTestCase {
         let writtenData = try Data(contentsOf: firstURL)
         XCTAssertEqual(String(data: writtenData, encoding: .utf8), exportFile.content)
     }
+
+    func testCSVExportFileEvaluatesContentProviderLazily() throws {
+        final class Counter: @unchecked Sendable {
+            private let lock = NSLock()
+            private var value = 0
+
+            var count: Int {
+                lock.lock()
+                defer { lock.unlock() }
+                return value
+            }
+
+            func increment() {
+                lock.lock()
+                value += 1
+                lock.unlock()
+            }
+        }
+
+        let baseDir = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "CSVExporterLazyTests-\(UUID().uuidString)",
+            isDirectory: true
+        )
+        try FileManager.default.createDirectory(at: baseDir, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: baseDir)
+        }
+
+        let counter = Counter()
+        let expectedCSV = "Part Number,Item Name\nBP-4421,Brake Pads"
+        let exportFile = CSVExportFile(filename: "lazy-export.csv") {
+            counter.increment()
+            return expectedCSV
+        }
+
+        // Closure must NOT be evaluated during initialization (e.g. while SwiftUI builds ShareLink).
+        XCTAssertEqual(counter.count, 0)
+
+        let fileURL = try exportFile.writeTemporaryFile(in: baseDir)
+        XCTAssertEqual(counter.count, 1)
+
+        let writtenData = try Data(contentsOf: fileURL)
+        XCTAssertEqual(String(data: writtenData, encoding: .utf8), expectedCSV)
+
+        XCTAssertEqual(exportFile.content, expectedCSV)
+        XCTAssertEqual(counter.count, 2)
+    }
 }

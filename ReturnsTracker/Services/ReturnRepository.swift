@@ -119,11 +119,19 @@ struct ReturnRepository {
 
         let destinationItem: ReturnItem
         if let oldItem, oldItem.normalizedKey == targetKey {
-            enrichBlankFields(
-                on: oldItem,
-                partNumber: cleanedPartNumber,
-                itemName: cleanedItemName
-            )
+            if !cleanedPartNumber.isEmpty {
+                oldItem.partNumber = cleanedPartNumber
+            }
+            if !cleanedItemName.isEmpty {
+                oldItem.itemName = cleanedItemName
+            } else if !cleanedPartNumber.isEmpty {
+                let activeEntryCount = oldItem.entries.filter {
+                    !$0.isDeleted && $0.modelContext != nil
+                }.count
+                if activeEntryCount <= 1 {
+                    oldItem.itemName = ""
+                }
+            }
             destinationItem = oldItem
         } else {
             destinationItem = try resolveOrCreateItem(
@@ -352,7 +360,7 @@ struct ReturnRepository {
         }
 
         let existingName = ItemKeyNormalizer.cleanWhitespace(selectedItem.itemName).lowercased()
-        if existingName.isEmpty || cleanedItemName.isEmpty {
+        if existingName.isEmpty {
             return true
         }
         return existingName == cleanedItemName.lowercased()

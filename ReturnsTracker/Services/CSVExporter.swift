@@ -96,9 +96,25 @@ enum CSVExporter {
     }
 }
 
-struct CSVExportFile: Transferable, Equatable, Sendable {
+struct CSVExportFile: Transferable, Sendable {
     let filename: String
-    let content: String
+    private let contentProvider: @Sendable () -> String
+
+    init(
+        filename: String,
+        contentProvider: @escaping @Sendable () -> String
+    ) {
+        self.filename = filename
+        self.contentProvider = contentProvider
+    }
+
+    init(filename: String, content: String) {
+        self.init(filename: filename) { content }
+    }
+
+    var content: String {
+        contentProvider()
+    }
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .commaSeparatedText) { file in
@@ -151,7 +167,7 @@ struct CSVExportFile: Transferable, Equatable, Sendable {
             Self.sanitizedFilename(filename),
             isDirectory: false
         )
-        try Data(content.utf8).write(to: fileURL, options: .atomic)
+        try Data(contentProvider().utf8).write(to: fileURL, options: .atomic)
         return fileURL
     }
 }

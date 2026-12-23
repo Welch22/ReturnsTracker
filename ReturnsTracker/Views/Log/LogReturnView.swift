@@ -143,7 +143,7 @@ struct LogFormDraft: Equatable {
                 clearSelectedItem()
             }
         } else if let originalName = selectedNormalizedItemName, !originalName.isEmpty {
-            if !currentName.isEmpty && currentName != originalName {
+            if currentName != originalName {
                 clearSelectedItem()
             }
         }
@@ -203,13 +203,34 @@ struct LogReturnView: View {
         draft.canSubmit && resolvedQuantity != nil
     }
 
+    private var activeItems: [ReturnItem] {
+        allItems.filter { !$0.isDeleted && $0.modelContext != nil }
+    }
+
+    private var activeEntries: [ReturnEntry] {
+        allEntries.filter { entry in
+            guard !entry.isDeleted,
+                  entry.modelContext != nil,
+                  let item = entry.item,
+                  !item.isDeleted,
+                  item.modelContext != nil
+            else {
+                return false
+            }
+            return true
+        }
+    }
+
     private var suggestionCandidates: [ItemSuggestionCandidate] {
-        allItems.map { item in
-            ItemSuggestionCandidate(
+        activeItems.map { item in
+            let activeEntryCount = item.entries.filter {
+                !$0.isDeleted && $0.modelContext != nil
+            }.count
+            return ItemSuggestionCandidate(
                 id: item.id,
                 partNumber: item.partNumber,
                 itemName: item.itemName,
-                entryCount: item.entries.count
+                entryCount: activeEntryCount
             )
         }
     }
@@ -243,7 +264,7 @@ struct LogReturnView: View {
 
     private var todayEntries: [ReturnEntry] {
         let calendar = Calendar.current
-        return allEntries.filter { calendar.isDateInToday($0.returnedAt) }
+        return activeEntries.filter { calendar.isDateInToday($0.returnedAt) }
     }
 
     private var todayTotalUnits: Int {
@@ -279,7 +300,7 @@ struct LogReturnView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color(uiColor: .systemGroupedBackground))
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Log Return")
             .overlay(alignment: .top) {
@@ -301,7 +322,9 @@ struct LogReturnView: View {
                 }
             }
             .sheet(item: $entryToEdit) { entry in
-                EditReturnEntrySheet(entry: entry)
+                if !entry.isDeleted, entry.modelContext != nil {
+                    EditReturnEntrySheet(entry: entry)
+                }
             }
             .confirmationDialog(
                 "Delete Return Entry?",
@@ -324,7 +347,17 @@ struct LogReturnView: View {
                     entryPendingDeletion = nil
                 }
             } message: { entry in
-                Text("Remove \(entry.quantity)× \(entry.item?.primaryLabel ?? "this item")? This cannot be undone.")
+                if !entry.isDeleted, entry.modelContext != nil {
+                    let itemLabel: String = {
+                        if let item = entry.item, !item.isDeleted, item.modelContext != nil {
+                            return item.primaryLabel
+                        }
+                        return "this item"
+                    }()
+                    Text("Remove \(entry.quantity)× \(itemLabel)? This cannot be undone.")
+                } else {
+                    Text("Remove this return entry? This cannot be undone.")
+                }
             }
             .alert(
                 "Unable to Complete Action",
@@ -414,7 +447,7 @@ struct LogReturnView: View {
                 .padding(.vertical, 10)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color(.tertiarySystemGroupedBackground))
+                        .fill(Color(uiColor: .tertiarySystemGroupedBackground))
                 )
             }
 
@@ -449,14 +482,14 @@ struct LogReturnView: View {
                 .padding(.vertical, 10)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color(.tertiarySystemGroupedBackground))
+                        .fill(Color(uiColor: .tertiarySystemGroupedBackground))
                 )
             }
         }
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
         )
     }
 
@@ -540,11 +573,12 @@ struct LogReturnView: View {
                 } label: {
                     Image(systemName: "minus")
                         .font(.body.weight(.semibold))
-                        .frame(width: 36, height: 36)
+                        .frame(minWidth: 44, minHeight: 44)
                         .background(
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(Color(.tertiarySystemGroupedBackground))
+                                .fill(Color(uiColor: .tertiarySystemGroupedBackground))
                         )
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(draft.quantity <= 1)
@@ -555,10 +589,10 @@ struct LogReturnView: View {
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.center)
                     .font(.headline.monospacedDigit())
-                    .frame(width: 58, height: 36)
+                    .frame(width: 58, height: 44)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color(.tertiarySystemGroupedBackground))
+                            .fill(Color(uiColor: .tertiarySystemGroupedBackground))
                     )
                     .focused($focusedField, equals: .quantity)
                     .accessibilityLabel("Quantity")
@@ -569,11 +603,12 @@ struct LogReturnView: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.body.weight(.semibold))
-                        .frame(width: 36, height: 36)
+                        .frame(minWidth: 44, minHeight: 44)
                         .background(
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(Color(.tertiarySystemGroupedBackground))
+                                .fill(Color(uiColor: .tertiarySystemGroupedBackground))
                         )
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Increase quantity")
@@ -583,7 +618,7 @@ struct LogReturnView: View {
         .padding(.vertical, 12)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
         )
     }
 
@@ -635,13 +670,13 @@ struct LogReturnView: View {
                     .fill(
                         isSelected
                             ? category.tintColor.opacity(0.14)
-                            : Color(.secondarySystemGroupedBackground)
+                            : Color(uiColor: .secondarySystemGroupedBackground)
                     )
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(
-                        isSelected ? category.tintColor : Color(.separator).opacity(0.35),
+                        isSelected ? category.tintColor : Color(uiColor: .separator).opacity(0.35),
                         lineWidth: isSelected ? 2 : 1
                     )
             )
@@ -673,7 +708,7 @@ struct LogReturnView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
         )
     }
 
@@ -713,7 +748,7 @@ struct LogReturnView: View {
                     .padding(.vertical, 8)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color(.tertiarySystemGroupedBackground))
+                            .fill(Color(uiColor: .tertiarySystemGroupedBackground))
                     )
                 }
             }
@@ -725,7 +760,7 @@ struct LogReturnView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
         )
     }
 
@@ -779,18 +814,32 @@ struct LogReturnView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
         )
     }
 
     private func todayEntryRow(_ entry: ReturnEntry) -> some View {
-        HStack(alignment: .center, spacing: 10) {
+        let liveItem: ReturnItem? = {
+            guard !entry.isDeleted,
+                  entry.modelContext != nil,
+                  let item = entry.item,
+                  !item.isDeleted,
+                  item.modelContext != nil
+            else {
+                return nil
+            }
+            return item
+        }()
+        let compactLabel = liveItem?.compactLabel ?? "Unnamed Item"
+        let primaryLabel = liveItem?.primaryLabel ?? "return entry"
+
+        return HStack(alignment: .center, spacing: 10) {
             Button {
                 entryToEdit = entry
             } label: {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(entry.item?.compactLabel ?? "Unnamed Item")
+                        Text(compactLabel)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
@@ -819,11 +868,11 @@ struct LogReturnView: View {
                 Image(systemName: "trash")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .frame(width: 32, height: 32)
+                    .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Delete \(entry.item?.primaryLabel ?? "return entry")")
+            .accessibilityLabel("Delete \(primaryLabel)")
         }
         .contextMenu {
             Button {
@@ -861,7 +910,7 @@ struct LogReturnView: View {
         guard let finalQuantity = resolvedQuantity else { return }
         draft.setQuantity(finalQuantity)
         let selectedItem = draft.selectedItemID.flatMap { selectedID in
-            allItems.first { $0.id == selectedID }
+            activeItems.first { $0.id == selectedID }
         }
         let loggedCategory = draft.category
         let fallbackLabel = draft.toastLabel
@@ -881,7 +930,12 @@ struct LogReturnView: View {
             )
 
             let resolvedLabel: String
-            if let item = entry.item {
+            if !entry.isDeleted,
+               entry.modelContext != nil,
+               let item = entry.item,
+               !item.isDeleted,
+               item.modelContext != nil
+            {
                 let normalizedPart = ItemKeyNormalizer.normalizedPartNumber(item.partNumber)
                 resolvedLabel = normalizedPart.isEmpty ? item.primaryLabel : normalizedPart
             } else {
@@ -906,6 +960,7 @@ struct LogReturnView: View {
     }
 
     private func deleteEntry(_ entry: ReturnEntry) {
+        guard !entry.isDeleted, entry.modelContext != nil else { return }
         do {
             try ReturnRepository.deleteEntry(entry, in: modelContext)
         } catch {
@@ -916,12 +971,10 @@ struct LogReturnView: View {
     private func showToast(_ message: String) {
         toastDismissTask?.cancel()
         toastMessage = message
-        toastDismissTask = Task {
+        toastDismissTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(2.4))
             guard !Task.isCancelled else { return }
-            await MainActor.run {
-                toastMessage = nil
-            }
+            toastMessage = nil
         }
     }
 }
