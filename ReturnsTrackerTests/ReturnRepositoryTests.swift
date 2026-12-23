@@ -470,4 +470,70 @@ final class ReturnRepositoryTests: XCTestCase {
             XCTAssertEqual(error as? ReturnRepositoryError, .itemNotFound)
         }
     }
+
+    func testLogReturnWithDetachedSelectedItemFallsThroughWithoutOrphanOrOverwrite() throws {
+        let container = try makeInMemoryContainer()
+        let context = container.mainContext
+
+        let existingEntry = try ReturnRepository.logReturn(
+            in: context,
+            partNumber: "BP-4421",
+            itemName: "Original Brake Pads",
+            selectedItem: nil,
+            quantity: 1,
+            category: .distributionCenter,
+            condition: .new,
+            returnedAt: Date(timeIntervalSince1970: 1_700_000_000),
+            notes: "Initial"
+        )
+        let persistedItem = try XCTUnwrap(existingEntry.item)
+
+        // Case 1: Detached selectedItem with a different normalizedKey must NOT be inserted as an orphan.
+        let detachedOtherItem = ReturnItem(
+            partNumber: "DETACHED-99",
+            itemName: "Detached Other",
+            normalizedKey: "PN:DETACHED-99"
+        )
+        let secondEntry = try ReturnRepository.logReturn(
+            in: context,
+            partNumber: "BP-4421",
+            itemName: "Original Brake Pads",
+            selectedItem: detachedOtherItem,
+            quantity: 1,
+            category: .keptInStore,
+            condition: .new,
+            returnedAt: Date(timeIntervalSince1970: 1_700_001_000),
+            notes: "With unrelated detached item"
+        )
+
+        // Case 2: Detached selectedItem with the same normalizedKey must NOT overwrite the persisted item.
+        let detachedSameKeyItem = ReturnItem(
+            partNumber: "BP-4421",
+            itemName: "Corrupted Detached Name",
+            normalizedKey: "PN:BP-4421"
+        )
+        let thirdEntry = try ReturnRepository.logReturn(
+            in: context,
+            partNumber: "BP-4421",
+            itemName: "Corrupted Detached Name",
+            selectedItem: detachedSameKeyItem,
+            quantity: 2,
+            category: .warranty,
+            condition: .usedOrDefective,
+            returnedAt: Date(timeIntervalSince1970: 1_700_002_000),
+            notes: "With colliding detached item"
+        )
+
+        let items = try fetchItems(in: context)
+        let entries = try fetchEntries(in: context)
+
+        XCTAssertEqual(items.count, 1)
+        XCTAssertEqual(entries.count, 3)
+        XCTAssertEqual(items.first?.id, persistedItem.id)
+        XCTAssertEqual(items.first?.itemName, "Original Brake Pads")
+        XCTAssertEqual(secondEntry.item?.id, persistedItem.id)
+        XCTAssertEqual(thirdEntry.item?.id, persistedItem.id)
+        XCTAssertNil(detachedOtherItem.modelContext)
+        XCTAssertNil(detachedSameKeyItem.modelContext)
+    }
 }

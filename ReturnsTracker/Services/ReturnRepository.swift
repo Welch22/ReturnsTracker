@@ -290,11 +290,7 @@ struct ReturnRepository {
         targetKey: String,
         in context: ModelContext
     ) throws -> ReturnItem {
-        if let selectedItem, !selectedItem.isDeleted {
-            if selectedItem.modelContext == nil {
-                context.insert(selectedItem)
-            }
-
+        if let selectedItem, !selectedItem.isDeleted, selectedItem.modelContext === context {
             if selectedItem.normalizedKey == targetKey {
                 enrichBlankFields(
                     on: selectedItem,
