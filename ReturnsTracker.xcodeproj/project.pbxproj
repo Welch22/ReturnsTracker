@@ -1,0 +1,597 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A1000A000000000000000001 /* ReturnsTrackerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000001 /* ReturnsTrackerApp.swift */; };
+		A1000A000000000000000002 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000002 /* RootTabView.swift */; };
+		A1000A000000000000000003 /* ReturnEnums.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000003 /* ReturnEnums.swift */; };
+		A1000A000000000000000004 /* ReturnModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000004 /* ReturnModels.swift */; };
+		A1000A000000000000000005 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000005 /* CSVExporter.swift */; };
+		A1000A000000000000000006 /* InsightsAggregator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000006 /* InsightsAggregator.swift */; };
+		A1000A000000000000000007 /* ItemKeyNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000007 /* ItemKeyNormalizer.swift */; };
+		A1000A000000000000000008 /* ReturnRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000008 /* ReturnRepository.swift */; };
+		A1000A000000000000000009 /* EditReturnEntrySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000009 /* EditReturnEntrySheet.swift */; };
+		A1000A00000000000000000A /* ReturnBadges.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000900000000000000000A /* ReturnBadges.swift */; };
+		A1000A00000000000000000B /* LogReturnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000900000000000000000B /* LogReturnView.swift */; };
+		A1000A00000000000000000C /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000900000000000000000C /* HistoryView.swift */; };
+		A1000A00000000000000000D /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000900000000000000000D /* InsightsView.swift */; };
+		A1000A00000000000000000E /* ItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000900000000000000000E /* ItemDetailView.swift */; };
+		A1000A00000000000000000F /* PreviewSampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000900000000000000000F /* PreviewSampleData.swift */; };
+		A1000A000000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10009000000000000000010 /* Assets.xcassets */; };
+		A1000C000000000000000001 /* CSVExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000B000000000000000001 /* CSVExporterTests.swift */; };
+		A1000C000000000000000002 /* InsightsAggregatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000B000000000000000002 /* InsightsAggregatorTests.swift */; };
+		A1000C000000000000000003 /* ItemKeyNormalizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000B000000000000000003 /* ItemKeyNormalizerTests.swift */; };
+		A1000C000000000000000004 /* LogFormDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000B000000000000000004 /* LogFormDraftTests.swift */; };
+		A1000C000000000000000005 /* ReturnRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000B000000000000000005 /* ReturnRepositoryTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A10005000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10001000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10002000000000000000001;
+			remoteInfo = ReturnsTracker;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A10008000000000000000001 /* ReturnsTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ReturnsTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10008000000000000000002 /* ReturnsTrackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ReturnsTrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10009000000000000000001 /* ReturnsTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReturnsTrackerApp.swift; sourceTree = "<group>"; };
+		A10009000000000000000002 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		A10009000000000000000003 /* ReturnEnums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReturnEnums.swift; sourceTree = "<group>"; };
+		A10009000000000000000004 /* ReturnModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReturnModels.swift; sourceTree = "<group>"; };
+		A10009000000000000000005 /* CSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExporter.swift; sourceTree = "<group>"; };
+		A10009000000000000000006 /* InsightsAggregator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsAggregator.swift; sourceTree = "<group>"; };
+		A10009000000000000000007 /* ItemKeyNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemKeyNormalizer.swift; sourceTree = "<group>"; };
+		A10009000000000000000008 /* ReturnRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReturnRepository.swift; sourceTree = "<group>"; };
+		A10009000000000000000009 /* EditReturnEntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditReturnEntrySheet.swift; sourceTree = "<group>"; };
+		A1000900000000000000000A /* ReturnBadges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReturnBadges.swift; sourceTree = "<group>"; };
+		A1000900000000000000000B /* LogReturnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogReturnView.swift; sourceTree = "<group>"; };
+		A1000900000000000000000C /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		A1000900000000000000000D /* InsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsView.swift; sourceTree = "<group>"; };
+		A1000900000000000000000E /* ItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailView.swift; sourceTree = "<group>"; };
+		A1000900000000000000000F /* PreviewSampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSampleData.swift; sourceTree = "<group>"; };
+		A10009000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A1000B000000000000000001 /* CSVExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExporterTests.swift; sourceTree = "<group>"; };
+		A1000B000000000000000002 /* InsightsAggregatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsAggregatorTests.swift; sourceTree = "<group>"; };
+		A1000B000000000000000003 /* ItemKeyNormalizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemKeyNormalizerTests.swift; sourceTree = "<group>"; };
+		A1000B000000000000000004 /* LogFormDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFormDraftTests.swift; sourceTree = "<group>"; };
+		A1000B000000000000000005 /* ReturnRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReturnRepositoryTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10004000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10004000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10003000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A10003000000000000000003 /* ReturnsTracker */,
+				A1000300000000000000000D /* ReturnsTrackerTests */,
+				A10003000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10003000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10008000000000000000001 /* ReturnsTracker.app */,
+				A10008000000000000000002 /* ReturnsTrackerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A10003000000000000000003 /* ReturnsTracker */ = {
+			isa = PBXGroup;
+			children = (
+				A10003000000000000000004 /* App */,
+				A10003000000000000000005 /* Models */,
+				A10003000000000000000006 /* Services */,
+				A10003000000000000000007 /* Views */,
+				A1000300000000000000000C /* PreviewSupport */,
+				A10009000000000000000010 /* Assets.xcassets */,
+			);
+			path = ReturnsTracker;
+			sourceTree = "<group>";
+		};
+		A10003000000000000000004 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A10009000000000000000001 /* ReturnsTrackerApp.swift */,
+				A10009000000000000000002 /* RootTabView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A10003000000000000000005 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A10009000000000000000003 /* ReturnEnums.swift */,
+				A10009000000000000000004 /* ReturnModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A10003000000000000000006 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A10009000000000000000005 /* CSVExporter.swift */,
+				A10009000000000000000006 /* InsightsAggregator.swift */,
+				A10009000000000000000007 /* ItemKeyNormalizer.swift */,
+				A10009000000000000000008 /* ReturnRepository.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A10003000000000000000007 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A10003000000000000000008 /* Components */,
+				A10003000000000000000009 /* Log */,
+				A1000300000000000000000A /* History */,
+				A1000300000000000000000B /* Insights */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A10003000000000000000008 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				A10009000000000000000009 /* EditReturnEntrySheet.swift */,
+				A1000900000000000000000A /* ReturnBadges.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		A10003000000000000000009 /* Log */ = {
+			isa = PBXGroup;
+			children = (
+				A1000900000000000000000B /* LogReturnView.swift */,
+			);
+			path = Log;
+			sourceTree = "<group>";
+		};
+		A1000300000000000000000A /* History */ = {
+			isa = PBXGroup;
+			children = (
+				A1000900000000000000000C /* HistoryView.swift */,
+			);
+			path = History;
+			sourceTree = "<group>";
+		};
+		A1000300000000000000000B /* Insights */ = {
+			isa = PBXGroup;
+			children = (
+				A1000900000000000000000D /* InsightsView.swift */,
+				A1000900000000000000000E /* ItemDetailView.swift */,
+			);
+			path = Insights;
+			sourceTree = "<group>";
+		};
+		A1000300000000000000000C /* PreviewSupport */ = {
+			isa = PBXGroup;
+			children = (
+				A1000900000000000000000F /* PreviewSampleData.swift */,
+			);
+			path = PreviewSupport;
+			sourceTree = "<group>";
+		};
+		A1000300000000000000000D /* ReturnsTrackerTests */ = {
+			isa = PBXGroup;
+			children = (
+				A1000B000000000000000001 /* CSVExporterTests.swift */,
+				A1000B000000000000000002 /* InsightsAggregatorTests.swift */,
+				A1000B000000000000000003 /* ItemKeyNormalizerTests.swift */,
+				A1000B000000000000000004 /* LogFormDraftTests.swift */,
+				A1000B000000000000000005 /* ReturnRepositoryTests.swift */,
+			);
+			path = ReturnsTrackerTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10002000000000000000001 /* ReturnsTracker */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10006000000000000000002 /* Build configuration list for PBXNativeTarget "ReturnsTracker" */;
+			buildPhases = (
+				A10004000000000000000001 /* Sources */,
+				A10004000000000000000002 /* Frameworks */,
+				A10004000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ReturnsTracker;
+			productName = ReturnsTracker;
+			productReference = A10008000000000000000001 /* ReturnsTracker.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A10002000000000000000002 /* ReturnsTrackerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10006000000000000000003 /* Build configuration list for PBXNativeTarget "ReturnsTrackerTests" */;
+			buildPhases = (
+				A10004000000000000000004 /* Sources */,
+				A10004000000000000000005 /* Frameworks */,
+				A10004000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10005000000000000000002 /* PBXTargetDependency */,
+			);
+			name = ReturnsTrackerTests;
+			productName = ReturnsTrackerTests;
+			productReference = A10008000000000000000002 /* ReturnsTrackerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10001000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					A10002000000000000000001 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					A10002000000000000000002 = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = A10002000000000000000001;
+					};
+				};
+			};
+			buildConfigurationList = A10006000000000000000001 /* Build configuration list for PBXProject "ReturnsTracker" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A10003000000000000000001;
+			productRefGroup = A10003000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10002000000000000000001 /* ReturnsTracker */,
+				A10002000000000000000002 /* ReturnsTrackerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10004000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000A000000000000000010 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10004000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10004000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000A000000000000000001 /* ReturnsTrackerApp.swift in Sources */,
+				A1000A000000000000000002 /* RootTabView.swift in Sources */,
+				A1000A000000000000000003 /* ReturnEnums.swift in Sources */,
+				A1000A000000000000000004 /* ReturnModels.swift in Sources */,
+				A1000A000000000000000005 /* CSVExporter.swift in Sources */,
+				A1000A000000000000000006 /* InsightsAggregator.swift in Sources */,
+				A1000A000000000000000007 /* ItemKeyNormalizer.swift in Sources */,
+				A1000A000000000000000008 /* ReturnRepository.swift in Sources */,
+				A1000A000000000000000009 /* EditReturnEntrySheet.swift in Sources */,
+				A1000A00000000000000000A /* ReturnBadges.swift in Sources */,
+				A1000A00000000000000000B /* LogReturnView.swift in Sources */,
+				A1000A00000000000000000C /* HistoryView.swift in Sources */,
+				A1000A00000000000000000D /* InsightsView.swift in Sources */,
+				A1000A00000000000000000E /* ItemDetailView.swift in Sources */,
+				A1000A00000000000000000F /* PreviewSampleData.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10004000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000C000000000000000001 /* CSVExporterTests.swift in Sources */,
+				A1000C000000000000000002 /* InsightsAggregatorTests.swift in Sources */,
+				A1000C000000000000000003 /* ItemKeyNormalizerTests.swift in Sources */,
+				A1000C000000000000000004 /* LogFormDraftTests.swift in Sources */,
+				A1000C000000000000000005 /* ReturnRepositoryTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10005000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10002000000000000000001 /* ReturnsTracker */;
+			targetProxy = A10005000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A10007000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A10007000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A10007000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Returns Tracker";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.ReturnsTracker;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A10007000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Returns Tracker";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.ReturnsTracker;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A10007000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.ReturnsTrackerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ReturnsTracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ReturnsTracker";
+			};
+			name = Debug;
+		};
+		A10007000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.ReturnsTrackerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ReturnsTracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ReturnsTracker";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10006000000000000000001 /* Build configuration list for PBXProject "ReturnsTracker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10007000000000000000001 /* Debug */,
+				A10007000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10006000000000000000002 /* Build configuration list for PBXNativeTarget "ReturnsTracker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10007000000000000000003 /* Debug */,
+				A10007000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10006000000000000000003 /* Build configuration list for PBXNativeTarget "ReturnsTrackerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10007000000000000000005 /* Debug */,
+				A10007000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A10001000000000000000001 /* Project object */;
+}
