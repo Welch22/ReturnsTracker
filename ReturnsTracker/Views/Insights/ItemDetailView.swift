@@ -44,17 +44,22 @@ struct ItemDetailView: View {
     }
 
     private var liveItem: ReturnItem? {
-        allItems.first { $0.id == itemID && !$0.isDeleted && $0.modelContext != nil }
+        guard !isDismissing else { return nil }
+        return allItems.first { !$0.isDeleted && $0.modelContext != nil && $0.id == itemID }
     }
 
     private var itemEntries: [ReturnEntry] {
         guard !isDismissing, liveItem != nil else { return [] }
         return allEntries.filter { entry in
-            !entry.isDeleted
-                && entry.modelContext != nil
-                && entry.item?.isDeleted != true
-                && entry.item?.modelContext != nil
-                && entry.item?.id == itemID
+            guard !entry.isDeleted,
+                  entry.modelContext != nil,
+                  let parent = entry.item,
+                  !parent.isDeleted,
+                  parent.modelContext != nil
+            else {
+                return false
+            }
+            return parent.id == itemID
         }
     }
 
@@ -79,12 +84,12 @@ struct ItemDetailView: View {
                 EmptyView()
             }
         }
-        .navigationTitle(liveItem?.primaryLabel ?? lastKnownTitle)
+        .navigationTitle(isDismissing ? lastKnownTitle : (liveItem?.primaryLabel ?? lastKnownTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit Item") {
-                    if let currentItem = liveItem {
+                    if !isDismissing, let currentItem = liveItem {
                         editItemPayload = EditItemSheetPayload(
                             id: currentItem.id,
                             initialPartNumber: currentItem.partNumber,
@@ -92,21 +97,21 @@ struct ItemDetailView: View {
                         )
                     }
                 }
-                .disabled(liveItem == nil || isDismissing)
+                .disabled(isDismissing || liveItem == nil)
             }
         }
         .onAppear {
-            if liveItem == nil {
+            if !isDismissing && liveItem == nil {
                 triggerDismiss()
             }
         }
-        .onChange(of: liveItem?.primaryLabel) { _, newTitle in
+        .onChange(of: isDismissing ? nil : liveItem?.primaryLabel) { _, newTitle in
             if let newTitle {
                 lastKnownTitle = newTitle
             }
         }
-        .onChange(of: liveItem == nil) { _, isMissing in
-            if isMissing && editItemPayload == nil && entryToEdit == nil {
+        .onChange(of: isDismissing ? true : (liveItem == nil)) { _, isMissing in
+            if !isDismissing && isMissing && editItemPayload == nil && entryToEdit == nil {
                 triggerDismiss()
             }
         }
@@ -458,9 +463,8 @@ struct ItemDetailView: View {
     }
 
     private func deleteEntry(withID entryID: UUID) {
-        guard let entry = itemEntries.first(where: { $0.id == entryID }),
-              !entry.isDeleted,
-              entry.modelContext != nil
+        guard !isDismissing else { return }
+        guard let entry = itemEntries.first(where: { !$0.isDeleted && $0.modelContext != nil && $0.id == entryID })
         else {
             dismissIfItemGoneOrEmpty()
             return
@@ -478,6 +482,7 @@ struct ItemDetailView: View {
     }
 
     private func dismissIfItemGoneOrEmpty() {
+        guard !isDismissing else { return }
         if shouldDismissAfterSheet || liveItem == nil || itemEntries.isEmpty {
             triggerDismiss()
         }
